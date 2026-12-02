@@ -477,24 +477,30 @@ const PLAYER_VERTICAL_WALK={
   }
 };
 const CAT_DRAW_H=28; // 24 / 28 / 32 を試しやすい猫表示サイズ
+// 影の位置は各ポーズの足元を基準にした、マップ座標からの描画オフセット。
 const CAT_SPRITES={
   cat_torii:{
+    shadowOffsets:{poseA:{x:4,y:-5},poseB:{x:2,y:-5},poseC:{x:-4,y:-5}},
     src:'assets/sprites/cats/cat-calico-bandana-sheet.png',
     img:new Image(),ready:false,cellW:724,cellH:724,phase:0,frames:{}
   },
   cat_shop:{
+    shadowOffsets:{poseA:{x:2,y:-3},poseB:{x:0,y:-4},poseC:{x:1,y:-4}},
     src:'assets/sprites/cats/cat-orange-tabby-sheet.png',
     img:new Image(),ready:false,cellW:724,cellH:724,phase:2600,frames:{}
   },
   cat_lantern:{
+    shadowOffsets:{poseA:{x:2,y:-5},poseB:{x:0,y:-5},poseC:{x:-2,y:-5}},
     src:'assets/sprites/cats/cat-black-bandana-sheet.png',
     img:new Image(),ready:false,cellW:724,cellH:724,phase:5200,frames:{}
   },
   cat_honden:{
+    shadowOffsets:{poseA:{x:2,y:-5},poseB:{x:1,y:-4},poseC:{x:-1,y:-4}},
     src:'assets/sprites/cats/cat-honden-hachiware-sheet.png',
     img:new Image(),ready:false,cellW:724,cellH:724,phase:7800,frames:{}
   },
   cat_senbon:{
+    shadowOffsets:{poseA:{x:2,y:1},poseB:{x:2,y:1},poseC:{x:2,y:1}},
     src:'assets/sprites/cats/cat-senbon-kijishiro-sheet.png',
     img:new Image(),ready:false,cellW:724,cellH:724,drawH:30,phase:9400,
     frameOffsets:{
@@ -507,6 +513,7 @@ const CAT_SPRITES={
 };
 const NPC_SPRITES={
   guide:{
+    shadowY:0,
     src:'assets/sprites/npcs/npc-guide-oldman-sheet.png',
     img:new Image(),ready:false,cols:3,cellW:724,cellH:724,drawH:26,phase:800,iosFlipYFix:true,
     frameOffsets:{
@@ -517,6 +524,7 @@ const NPC_SPRITES={
     frames:{}
   },
   student:{
+    shadowY:1,
     src:'assets/sprites/npcs/npc-student-sheet.png',
     img:new Image(),ready:false,cols:3,cellW:723,cellH:725,drawH:28,phase:1800,
     frameOffsets:{
@@ -527,6 +535,7 @@ const NPC_SPRITES={
     frames:{}
   },
   chaya:{
+    shadowY:1,
     src:'assets/sprites/npcs/npc-chaya-woman-sheet.png',
     img:new Image(),ready:false,cols:3,cellW:724,cellH:724,drawH:26,phase:2800,
     frameOffsets:{
@@ -537,6 +546,7 @@ const NPC_SPRITES={
     frames:{}
   },
   tourist:{
+    shadowY:1,
     src:'assets/sprites/npcs/npc-tourist-sheet.png',
     img:new Image(),ready:false,cols:3,cellW:724,cellH:724,drawH:26,phase:3800,
     frameOffsets:{
@@ -547,6 +557,7 @@ const NPC_SPRITES={
     frames:{}
   },
   npc_shrine_cleaner:{
+    shadowY:2,
     src:'assets/sprites/npcs/npc-shrine-cleaner-sheet.png',
     img:new Image(),ready:false,cols:3,cellW:724,cellH:724,drawH:28,phase:4800,
     frameOffsets:{
@@ -945,7 +956,7 @@ function drawNPC(n,sx,sy){
     drawNpcSprite(npcSprite,sx,sy);
     return;
   }
-  drawGroundShadow(sx,sy,7,5,1.7,.15);
+  drawGroundShadow(sx,sy,7,5,1.7,.26);
   const skin=n.skin||'#e8c4a0';
   R(sx-4,sy-12,8,5,n.hair||'#2a2018');
   if(n.hat){R(sx-5,sy-13,10,3,n.hat);R(sx-6,sy-11,12,2,n.hat);}
@@ -964,7 +975,7 @@ function drawNpcSprite(cfg,sx,sy){
   if(!frame)return;
   const drawH=cfg.drawH,drawW=cfg.cellW/cfg.cellH*drawH;
   const off=cfg.frameOffsets[pose]||cfg.frameOffsets.poseB||{x:0,y:0};
-  drawGroundShadow(sx,sy,7,6,2,.16);
+  drawGroundShadow(sx,sy,cfg.shadowY ?? 1,6,2,.27);
   const smoothing=ctx.imageSmoothingEnabled;
   ctx.imageSmoothingEnabled=true;
   const dx=Math.round(sx-drawW/2+off.x),dy=Math.round(sy-drawH+off.y);
@@ -981,7 +992,7 @@ function drawCat(c,sx,sy){
     return;
   }
   if(game.cats[c.id]){R(sx-1,sy-13,2,2,'#e06060');R(sx-3,sy-12,2,1,'#e06060');R(sx+1,sy-12,2,1,'#e06060');}
-  drawGroundShadow(sx,sy,3,5.4,1.5,.14);
+  drawGroundShadow(sx,sy,6,5.4,1.5,.25);
   const b=c.body||'#d89048',d='#3a2a1e';
   // 丸い体（伏せ気味）
   R(sx-5,sy,11,6,b);R(sx-5,sy,11,2,'#00000010');
@@ -1011,7 +1022,8 @@ function drawCatSprite(c,cfg,sx,sy){
   if(!frame)return;
   const drawH=cfg.drawH||CAT_DRAW_H,drawW=cfg.cellW/cfg.cellH*drawH;
   const off=cfg.frameOffsets?.[pose]||{x:0,y:0};
-  drawGroundShadow(sx,sy,3,6.2,1.7,.15);
+  const shadow=cfg.shadowOffsets?.[cfg.frames[pose]?pose:'poseA'];
+  drawGroundShadow(sx+(shadow?.x ?? 0),sy,shadow?.y ?? 0,6.2,1.7,.26);
   const smoothing=ctx.imageSmoothingEnabled;
   ctx.imageSmoothingEnabled=true;
   ctx.drawImage(frame,sx-drawW/2+off.x,sy-drawH+off.y,drawW,drawH);
